@@ -8,7 +8,7 @@
 #define VUESP_PROJECT_NAME "vuesp.s3-n16r8"
 #define VUESP_BOARD 2
 #define VUESP_FIRMWARE_MAJOR 6
-#define VUESP_FIRMWARE_MINOR 10
+#define VUESP_FIRMWARE_MINOR 11
 #define VUESP_FIRMWARE_PATCH 0
 
 // Features. Build flags may override these values.
@@ -147,7 +147,7 @@
 #define DEF_DEVICE_NAME "vuesp.s3-n16r8"
 #endif
 #ifndef DEF_DEVICE_FIRMWARE
-#define DEF_DEVICE_FIRMWARE {6, 10, 0}
+#define DEF_DEVICE_FIRMWARE {6, 11, 0}
 #endif
 #ifndef DEF_BOARD
 #define DEF_BOARD 2

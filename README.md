@@ -2,7 +2,7 @@
 
 Прошивка Vuesp для универсальной платы **ESP32-S3-DevKitC-1 N16R8** (16 МБ Quad SPI flash, 8 МБ Octal SPI PSRAM) со встроенным WS2812, таблицей свободных GPIO и USB OTG device-режимами на нативном Type-C. Подходит для оригинальной платы и клонов с двумя USB Type-C.
 
-Проект собран на базе [Vuesp](https://github.com/bondrogeen/vuesp) (шаблон **6.10.0**): прошивка **6.10.0** PlatformIO + web UI **6.10.0** на Vue 3 и `vuesp-components@6.6.0`.
+Проект собран на базе [Vuesp](https://github.com/bondrogeen/vuesp) (шаблон **6.11.0**): прошивка **6.11.0** PlatformIO + web UI **6.11.0** на Vue 3 и `vuesp-components@6.6.0`.
 
 ## Документация
 
@@ -142,7 +142,7 @@ pio run -e esp32-s3 -t buildfs
 - Репозиторий: <https://github.com/bondrogeen/vuesp.s3-n16r8>
 - Релизы: <https://github.com/bondrogeen/vuesp.s3-n16r8/releases>
 - Метаданные каталога: `vuesp.json`; контент страницы: `vuesp.content.json`
-- Версии: прошивка `6.10.0`, web UI `6.10.0`, `vuesp-components@6.6.0`
+- Версии: прошивка `6.11.0`, web UI `6.11.0`, `vuesp-components@6.6.0`
 - Лицензия: MIT
 
 Изображения каталога: `github/images/logo.webp`, `github/images/cover.webp`; скриншоты: `github/images/screen/dashboard.webp`, `github/images/screen/usb.webp`, `github/images/screen/gpio.webp`.

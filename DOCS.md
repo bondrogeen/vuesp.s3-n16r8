@@ -1,6 +1,6 @@
 # ESP32-S3 N16R8 — универсальная плата с WS2812, свободными GPIO и USB OTG
 
-**Коротко:** `vuesp.s3-n16r8` — прошивка Vuesp **6.10.0** (шаблон **6.10.0**) для универсальной платы **ESP32-S3-DevKitC-1 N16R8** (оригинал или клон с двумя USB Type-C) на модуле **ESP32-S3-WROOM-1 N16R8**: 16 МБ Quad SPI flash, 8 МБ Octal SPI PSRAM, встроенный WS2812, 24 свободных GPIO и USB OTG device-режимы на нативном Type-C (TinyUSB). Web UI — **6.10.0** на Vue 3 и `vuesp-components@6.6.0`.
+**Коротко:** `vuesp.s3-n16r8` — прошивка Vuesp **6.11.0** (шаблон **6.11.0**) для универсальной платы **ESP32-S3-DevKitC-1 N16R8** (оригинал или клон с двумя USB Type-C) на модуле **ESP32-S3-WROOM-1 N16R8**: 16 МБ Quad SPI flash, 8 МБ Octal SPI PSRAM, встроенный WS2812, 24 свободных GPIO и USB OTG device-режимы на нативном Type-C (TinyUSB). Web UI — **6.11.0** на Vue 3 и `vuesp-components@6.6.0`.
 
 ## Что это за устройство
 
@@ -26,7 +26,7 @@ ESP32-S3-DevKitC-1 N16R8 — универсальная отладочная п�
 | Сеть | Wi-Fi 2.4 ГГц, Bluetooth LE |
 | Среда | PlatformIO `espressif32@7.0.1`, `board = esp32-s3-devkitc-1`, `framework = arduino`, env `esp32-s3` |
 | USB-стек | TinyUSB device: `ARDUINO_USB_MODE=0`, `ARDUINO_USB_CDC_ON_BOOT=0`, `ARDUINO_USB_MSC_ON_BOOT=0`, `ARDUINO_USB_DFU_ON_BOOT=0`, `build_unflags = -DARDUINO_USB_MODE=1` |
-| Версии | firmware 6.10.0, web 6.10.0, `vuesp-components@6.6.0` |
+| Версии | firmware 6.11.0, web 6.11.0, `vuesp-components@6.6.0` |
 | Зависимости | `ESP32Async/AsyncTCP@3.5.0`, `ESP32Async/ESPAsyncWebServer@3.12.1`, `paulstoffregen/OneWire@2.3.8` |
 
 ## USB-порты и прошивка
@@ -491,7 +491,7 @@ pio device monitor -e esp32-s3 -p /dev/ttyACM1
 
 ## Файлы проекта
 
-- `vuesp.config.yaml` — единый источник настроек: `board: esp32-s3`, `firmwareVersion: 6.10.0`, фичи (`script`, `discovery`, `dashboard`, `storage: false`, `usb: true`), `usb.uartBridge` (пины UART-моста), `storage.fs: true`, сеть, лимиты VM, функции/события ScriptRunner, меню (включая USB) и карточки dashboard.
+- `vuesp.config.yaml` — единый источник настроек: `board: esp32-s3`, `firmwareVersion: 6.11.0`, фичи (`script`, `discovery`, `dashboard`, `storage: false`, `usb: true`), `usb.uartBridge` (пины UART-моста), `storage.fs: true`, сеть, лимиты VM, функции/события ScriptRunner, меню (включая USB) и карточки dashboard.
 - `config/modules/usb.yaml` — модуль USB OTG: `src/usb`, страница `/device/usb/`, локали `usb`, функции ScriptRunner 16–19.
 - `platformio.ini` — env `esp32-s3` (N16R8, PSRAM opi, `default_16MB.csv`, flash_mode dio, OTG-флаги TinyUSB, `VUESP_RGB_GPIO=48`, зависимости).
 - `src/usb/usb.cpp`, `src/usb/usb.h` — TinyUSB device-режимы, RAM-диск FAT12, CDC/Vendor echo, HID-обработчики и скриптовые функции, сохранение режима и отложенная перезагрузка.
@@ -517,7 +517,7 @@ pio device monitor -e esp32-s3 -p /dev/ttyACM1
 - Репозиторий: <https://github.com/bondrogeen/vuesp.s3-n16r8>
 - Релизы: <https://github.com/bondrogeen/vuesp.s3-n16r8/releases>
 - Метаданные каталога: `vuesp.json`; контент: `vuesp.content.json`; изображения: `github/images/logo.webp`, `github/images/cover.webp`, `github/images/screen/*.webp`
-- Версии: прошивка 6.10.0, web UI 6.10.0, `vuesp-components@6.6.0`
+- Версии: прошивка 6.11.0, web UI 6.11.0, `vuesp-components@6.6.0`
 - Лицензия: MIT
 
 ## Источники

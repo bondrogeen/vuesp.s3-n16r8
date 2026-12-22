@@ -7,7 +7,7 @@ export const VUESP_CONFIG = {
     "name": "vuesp.s3-n16r8",
     "board": "esp32-s3",
     "buildProfile": "standard",
-    "firmwareVersion": "6.10.0",
+    "firmwareVersion": "6.11.0",
     "deviceName": "vuesp.s3-n16r8"
   },
   "features": {

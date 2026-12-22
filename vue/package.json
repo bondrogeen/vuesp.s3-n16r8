@@ -1,6 +1,6 @@
 {
   "name": "vuesp.s3-n16r8",
-  "version": "6.10.0",
+  "version": "6.11.0",
   "description": "Generic ESP32-S3-DevKitC-1 N16R8 board with an onboard WS2812 and a local Vuesp web interface.",
   "homepage": "https://github.com/bondrogeen/vuesp.s3-n16r8",
   "license": "MIT",
