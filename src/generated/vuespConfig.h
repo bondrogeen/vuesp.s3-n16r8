@@ -66,6 +66,20 @@
 #define VUESP_STORAGE_SD_FORMAT 0
 #endif
 
+// USB UART bridge pins (usb.uartBridge).
+#ifndef VUESP_USB_UART_TX
+#define VUESP_USB_UART_TX 17
+#endif
+#ifndef VUESP_USB_UART_RX
+#define VUESP_USB_UART_RX 18
+#endif
+#ifndef VUESP_USB_UART_EN
+#define VUESP_USB_UART_EN 4
+#endif
+#ifndef VUESP_USB_UART_BOOT
+#define VUESP_USB_UART_BOOT 5
+#endif
+
 // Logging and network defaults.
 #ifndef VUESP_LOG_LEVEL
 #define VUESP_LOG_LEVEL 3

@@ -2,19 +2,16 @@
 
 Каталог для статьи проекта в каталоге Vuesp.
 
-- `vuesp.content.json` — статья проекта. Создаётся через `vuesp-create content` или `vuesp-create` при генерации нового проекта.
-- `images/` — изображения статьи в WebP.
-- `vuesp.json` в корне проекта должен содержать `"content": "vuesp.content.json"`.
+- `vuesp.content.json` — статья проекта (блоки `markdown`, `specs`, `callout`, `gallery`, `steps`, `sources`).
+- `images/` — дополнительные изображения статьи в WebP, если понадобятся.
+- Изображения текущей галереи лежат в `github/images/screen/`: `dashboard.webp`, `usb.webp`, `gpio.webp`.
+- `vuesp.json` в корне проекта содержит `"content": "vuesp.content.json"`.
 
 Правила:
 
 - изображения только WebP; PNG/JPEG конвертируются при загрузке в ЛК;
 - в `vuesp.content.json` используйте `gallery` / `media-text`, а не markdown-картинки;
-- относительные пути вида `content/images/board-top.webp`;
-- для текущего проекта:
-
-```bash
-npx vuesp-create@latest content
-```
+- пути в контенте относительные (например `github/images/screen/dashboard.webp`);
+- не ссылаться на несуществующие файлы;
 
 Подробнее: `CREATING_PROJECTS.md`, раздел «Контент статьи».

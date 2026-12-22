@@ -6,6 +6,7 @@
 #include "USB.h"
 #include "USBCDC.h"
 
+#include "../gpio/gpio.h"
 #include "../utils/log.h"
 
 namespace {
@@ -144,6 +145,11 @@ void pumpUartToCdc(uint8_t* buffer) {
 bool usbUartBridgeBegin(USBCDC* cdc) {
   if (!cdc) return false;
   bridgeCdc = cdc;
+
+  gpioReservePin(kUsbUartBridgeTxPin);
+  gpioReservePin(kUsbUartBridgeRxPin);
+  gpioReservePin(kUsbUartBridgeEnPin);
+  gpioReservePin(kUsbUartBridgeBootPin);
 
   pinMode(kUsbUartBridgeEnPin, OUTPUT);
   pinMode(kUsbUartBridgeBootPin, OUTPUT);

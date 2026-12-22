@@ -1,12 +1,11 @@
 # Изображения статьи
 
-Положите сюда изображения устройства в WebP:
+Каталог для дополнительных WebP-изображений статьи, если они понадобятся.
 
-- `logo.webp`
-- `cover.webp`
-- `board-top.webp`
-- `board-connectors.webp`
-- `screen.webp`
+Текущая галерея в `vuesp.content.json` использует скриншоты из `github/images/screen/`:
 
-Ссылайтесь на них в `vuesp.content.json` через блоки `gallery` / `media-text`.
-PNG и JPEG допустимы только как исходники для конвертации в WebP.
+- `dashboard.webp`
+- `usb.webp`
+- `gpio.webp`
+
+PNG и JPEG допустимы только как исходники для конвертации в WebP. Ссылки в контенте — относительные пути внутри репозитория.

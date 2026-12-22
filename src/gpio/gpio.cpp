@@ -5,9 +5,6 @@
 #include "../generated/gpioConfig.h"
 #include "../tasks/tasks.h"
 #include "../utils/log.h"
-#if VUESP_USB
-#include "../usb/usb.h"
-#endif
 #if VUESP_SCRIPT
 #include "../runner/bytecode/BytecodeService.h"
 #endif
@@ -87,13 +84,21 @@ static void sanitizePort(Port& port) {
   port.pressStart = 0;
 }
 
-static bool isReservedPort(uint8_t gpio) {
-#if VUESP_USB
-  return usbUartBridgeUsesGpio(gpio);
-#else
-  (void)gpio;
-  return false;
-#endif
+void gpioReservePin(uint8_t gpio) {
+  for (int i = 0; i < ports_len; i++) {
+    if (ports[i].gpio != gpio) continue;
+    const uint8_t mode = ports[i].mode;
+    const uint8_t interrupt = ports[i].interrupt;
+    sanitizePort(ports[i]);
+    ports[i].mode = PORT_NONE;
+    ports[i].disabled = GPIO_DISABLED_ON;
+    ports[i].interrupt = GPIO_INTERRUPT_OFF;
+    ports[i].isButton = 0;
+    if ((mode == PORT_INPUT || mode == PORT_INPUT_PULLUP) && interrupt != GPIO_INTERRUPT_OFF) {
+      detachInterrupt(digitalPinToInterrupt(gpio));
+    }
+    return;
+  }
 }
 
 volatile uint8_t btnStatus = 0;
@@ -130,7 +135,6 @@ void initGPIO() {
   dallasCount = 0;
 
   for (uint8_t i = 0; i < ports_len; i++) {
-    if (isReservedPort(ports[i].gpio)) continue;
     if (ports[i].mode == PORT_NONE) continue;
     if (ports[i].mode == PORT_ONEWIRE) {
       if (oneWireCount >= MAX_ONEWIRE_BUSES) {
@@ -192,7 +196,6 @@ void getADC() {
 }
 
 void updatePort() {
-  if (isReservedPort(port.gpio)) return;
   for (int i = 0; i < ports_len; i++) {
     if (ports[i].gpio == port.gpio) {
       ports[i] = port;
@@ -202,7 +205,6 @@ void updatePort() {
 }
 
 void updatePort(uint8_t gpio, uint16_t value) {
-  if (isReservedPort(gpio)) return;
   for (int i = 0; i < ports_len; i++) {
     if (ports[i].gpio == gpio) {
       ports[i].value = value;
@@ -213,7 +215,6 @@ void updatePort(uint8_t gpio, uint16_t value) {
 }
 
 void setValue(uint8_t gpio, uint16_t value, uint8_t mode) {
-  if (isReservedPort(gpio)) return;
   if (mode == PORT_PWM) {
     analogWrite(gpio, value);
   } else {
@@ -222,7 +223,6 @@ void setValue(uint8_t gpio, uint16_t value, uint8_t mode) {
 }
 
 void setValue(uint8_t gpio, uint16_t value) {
-  if (isReservedPort(gpio)) return;
   for (int i = 0; i < ports_len; i++) {
     if (ports[i].gpio == gpio) {
       setValue(gpio, value, ports[i].mode);
@@ -232,7 +232,6 @@ void setValue(uint8_t gpio, uint16_t value) {
 }
 
 uint16_t getValue(uint8_t gpio, uint16_t& value) {
-  if (isReservedPort(gpio)) return false;
   for (int i = 0; i < ports_len; i++) {
     if (ports[i].gpio == gpio) {
       value = ports[i].value;
@@ -243,7 +242,6 @@ uint16_t getValue(uint8_t gpio, uint16_t& value) {
 }
 
 void setValueUpdate() {
-  if (isReservedPort(port.gpio)) return;
   setValue(port.gpio, port.value, port.mode);
   if (port.mode == PORT_PWM || port.mode == PORT_ONEWIRE) {
   } else if (port.mode == PORT_ADC) {
@@ -258,7 +256,6 @@ void setValueUpdate() {
 
 void loopInterrupt(uint32_t now) {
   for (int i = 0; i < ports_len; i++) {
-    if (isReservedPort(ports[i].gpio)) continue;
     if (!(ports[i].mode == PORT_INPUT || ports[i].mode == PORT_INPUT_PULLUP) && !ports[i].interrupt) continue;
     uint32_t time = now - ports[i].pressStart;
     if (time > REPEAT_START_TIME) {
@@ -301,7 +298,6 @@ void loopInterrupt(uint32_t now) {
 
 void checkInterrupt(uint32_t now) {
   for (int i = 0; i < ports_len; i++) {
-    if (isReservedPort(ports[i].gpio)) continue;
     if (!(ports[i].mode == PORT_INPUT || ports[i].mode == PORT_INPUT_PULLUP) && !ports[i].interrupt) continue;
 
     port = ports[i];
@@ -516,14 +512,6 @@ void setupFirstGPIO() {
     VUESP_LOG(1, "[config] ports read: %d\n", (int)status);
   }
 #endif
-  for (int i = 0; i < ports_len; i++) {
-    if (!isReservedPort(ports[i].gpio)) continue;
-    sanitizePort(ports[i]);
-    ports[i].mode = PORT_NONE;
-    ports[i].disabled = GPIO_DISABLED_ON;
-    ports[i].interrupt = GPIO_INTERRUPT_OFF;
-    ports[i].isButton = 0;
-  }
   initGPIO();
 }
 

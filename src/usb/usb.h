@@ -31,7 +31,6 @@ uint8_t usbModeFromName(const char* name);
 bool usbSetMode(uint8_t mode);
 bool usbConnected();
 bool usbMscSync();
-bool usbUartBridgeUsesGpio(uint8_t gpio);
 
 bool usbHidKeyboardReady();
 bool usbHidMouseReady();

@@ -417,12 +417,6 @@ bool usbMscSync() {
   return usbMscLittlefsSync();
 }
 
-bool usbUartBridgeUsesGpio(uint8_t gpio) {
-  if (usbMode != USB_MODE_UART_BRIDGE) return false;
-  return gpio == kUsbUartBridgeTxPin || gpio == kUsbUartBridgeRxPin ||
-         gpio == kUsbUartBridgeEnPin || gpio == kUsbUartBridgeBootPin;
-}
-
 bool usbHidKeyboardReady() {
   return usbStarted && usbKeyboard && usbHid && usbHid->ready();
 }

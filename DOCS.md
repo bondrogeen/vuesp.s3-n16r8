@@ -78,7 +78,7 @@ pio device monitor -e esp32-s3 -p /dev/ttyACM1
 | `vendor` | `vuesp USB Vendor` | Vendor class + WebUSB | bulk echo; URL WebUSB `https://vuesp.ru/` |
 | `composite` | `vuesp USB Composite` | CDC + HID keyboard + HID mouse + MSC | занимает почти все endpoints ESP32-S3 |
 | `msc_littlefs` | `vuesp USB MSC LittleFS` | Mass Storage | FAT 4 МиБ в PSRAM, копия LittleFS (включая `/tmp`), синхронизация FAT → LittleFS |
-| `uart_bridge` | `vuesp USB-UART Bridge` | CDC ACM | USB CDC ↔ UART1 (TX17/RX18) + авто-сброс EN4/BOOT5 для прошивки целей |
+| `uart_bridge` | `vuesp USB-UART Bridge` | CDC ACM | USB CDC ↔ UART1 + авто-сброс EN/BOOT; пины — `usb.uartBridge` (по умолчанию TX17/RX18, EN4/BOOT5) |
 
 Производитель — `vuesp`; VID:PID TinyUSB по умолчанию — `303a:0002` (проверяйте `lsusb`, номера портов `/dev/ttyACM*` и `/dev/sdX` зависят от системы и порядка подключения).
 
@@ -103,7 +103,7 @@ pio device monitor -e esp32-s3 -p /dev/ttyACM1
 - **Что делает синхронизация.** Создаёт и обновляет файлы и каталоги в LittleFS по FAT (с проверкой размера/содержания, чтобы не переписывать совпадающие файлы) и **удаляет в LittleFS элементы, отсутствующие в FAT**. Синхронизация выполняется под мьютексом образа.
 - **Ограничения:**
   - FAT нечувствителен к регистру, LittleFS — чувствителен: имена, отличающиеся только регистром, могут не совпасть;
-  - удаление `/www` на ПК при синхронизации удалит `/www` и в LittleFS;
+  - удаление файлов и каталогов (например `/www` или `/tmp/config.bin`) на ПК при синхронизации удалит их в LittleFS;
   - синхронизация во время активной записи с ПК может кратковременно блокировать USB-колбэки;
   - без PSRAM или при ошибке FatFs (`f_mkfs`/`f_mount`) диск не монтируется (medium не публикуется);
   - автоматическая синхронизация при обычном unmount зависит от того, отправляет ли ОС `START/STOP`; надёжнее нажать кнопку синхронизации или сменить режим/перезагрузить устройство.
@@ -112,13 +112,13 @@ pio device monitor -e esp32-s3 -p /dev/ttyACM1
 
 Режим `uart_bridge` (id `9`, product `vuesp USB-UART Bridge`) превращает плату в USB-UART переходник для прошивки внешних плат по UART с ПК (UART0/UART-цели, **не USB host**):
 
-- **UART1:** TX = GPIO17 → RX цели, RX = GPIO18 ← TX цели; `Serial1.begin(115200, SERIAL_8N1, 18, 17)`. TX/RX перекрёстно, GND общий, уровни **3.3 В**.
-- **Авто-сброс:** EN = GPIO4 → EN/RESET цели, BOOT/IO0 = GPIO5 → BOOT/IO0 цели. Маппинг как в esptool ClassicReset: `BOOT = DTR ? LOW : HIGH`, `EN = RTS ? LOW : HIGH`; при старте и отключении оба выхода HIGH. Для режима вызывается `usbCdc->enableReboot(false)`, чтобы DTR/RTS или 1200 bps не перезагрузили нашу ESP32-S3.
+- **UART1:** TX = GPIO17 → RX цели, RX = GPIO18 ← TX цели по умолчанию; пины задаются в `vuesp.config.yaml` (`usb.uartBridge.tx`/`rx`), подставляются в `Serial1.begin(115200, SERIAL_8N1, RX, TX)`. TX/RX перекрёстно, GND общий, уровни **3.3 В**.
+- **Авто-сброс:** EN = GPIO4 → EN/RESET цели, BOOT/IO0 = GPIO5 → BOOT/IO0 цели по умолчанию; пины задаются в `vuesp.config.yaml` (`usb.uartBridge.en`/`boot`). Маппинг как в esptool ClassicReset: `BOOT = DTR ? LOW : HIGH`, `EN = RTS ? LOW : HIGH`; при старте и отключении оба выхода HIGH. Для режима вызывается `usbCdc->enableReboot(false)`, чтобы DTR/RTS или 1200 bps не перезагрузили нашу ESP32-S3.
 - **Скорость:** line coding USB CDC (`ARDUINO_USB_CDC_LINE_CODING_EVENT`) обновляет UART1 (baud/8N1 и параметры кадра), поддерживаются 115200/460800/921600 и другие скорости; применяется в `loopUsb`, не в USB-колбэке.
 - **Данные:** в `loopUsb` буферы до 256 байт в обе стороны; увеличены буферы USB CDC RX и UART1 RX/TX (4096 байт).
-- **GPIO:** пока активен `uart_bridge`, пины 4, 5, 17, 18 отключены в портах Vuesp (`PORT_NONE`/`GPIO_DISABLED_ON`) и игнорируются в GPIO-операциях.
+- **GPIO:** пока активен `uart_bridge`, пины моста (`usb.uartBridge.tx/rx/en/boot`, по умолчанию 4, 5, 17, 18) отключены в портах Vuesp (`PORT_NONE`/`GPIO_DISABLED_ON`) и игнорируются в GPIO-операциях.
 - **Пример с ПК:** `pio run -e <env> -t upload --upload-port /dev/ttyACM0` или `esptool.py --port /dev/ttyACM0 --baud 921600 write_flash ...`.
-- **Ограничения:** только 3.3-В UART-цели и общий GND; нативные USB цели требуют ручного BOOT (авто-сброс по EN/BOOT не поможет); режим не проверялся на реальной плате-цели.
+- **Ограничения:** только 3.3-В UART-цели и общий GND; нативные USB цели требуют ручного BOOT (авто-сброс по EN/BOOT не поможет); режим проверен на перечисление USB CDC ACM и отсутствие перезагрузки ESP32-S3 при DTR/RTS, но не проверялся на реальной плате-цели.
 
 ### Сохранение и переключение
 
@@ -131,7 +131,7 @@ pio device monitor -e esp32-s3 -p /dev/ttyACM1
 
 Пункт меню **USB** (`menu.usb`, иконка `plug`), компонент `vue/src/components/service/ServiceUsb.vue`. Две карточки:
 
-- **USB OTG** — индикатор подключения и текущий режим, кнопка обновления статуса, выбор режима (`off`, `cdc`, `hid_keyboard`, `hid_mouse`, `hid_keyboard_mouse`, `msc`, `vendor`, `composite`, `msc_littlefs`, `uart_bridge`), кнопка «Применить и перезагрузить» (активна только при изменении режима), подсказка о применении после перезагрузки, предупреждение о перезагрузке, при активном `msc_littlefs` кнопка «Синхронизировать LittleFS» (`POST /api/usb/msc/sync`), при активном `uart_bridge` подсказка по пинам (TX17/RX18, EN4/BOOT5). Кнопка синхронизации не показывает success-уведомление: только индикатор занятости и ошибка «Не удалось синхронизировать LittleFS» при неудаче.
+- **USB OTG** — индикатор подключения и текущий режим, кнопка обновления статуса, выбор режима (`off`, `cdc`, `hid_keyboard`, `hid_mouse`, `hid_keyboard_mouse`, `msc`, `vendor`, `composite`, `msc_littlefs`, `uart_bridge`), кнопка «Применить и перезагрузить» (активна только при изменении режима), подсказка о применении после перезагрузки, предупреждение о перезагрузке, при активном `msc_littlefs` кнопка «Синхронизировать LittleFS» (`POST /api/usb/msc/sync`), при активном `uart_bridge` подсказка по пинам (по умолчанию TX17/RX18, EN4/BOOT5; см. `usb.uartBridge` в `vuesp.config.yaml`). Кнопка синхронизации не показывает success-уведомление: только индикатор занятости и ошибка «Не удалось синхронизировать LittleFS» при неудаче.
 - **HID: клавиатура и мышь** — поле текста и кнопка «Отправить текст», поля `dx`/`dy` и кнопка «Двинуть мышь», кнопки левого/правого/среднего клика. Элементы включаются только если активный режим содержит HID keyboard/mouse и устройство подключено; иначе показывается «HID недоступен в текущем режиме».
 
 ### HTTP API
@@ -174,7 +174,7 @@ curl -X POST 'http://<device-ip>/api/usb/hid/click?button=0'
 - `usbType` отправляет каждый символ с паузой 10 мс и отпускает клавиши в конце; `usbKey` отправляет отчёт, паузу 10 мс, release, ещё 10 мс; `usbMouseMove` дробит сдвиг на шаги до ±127 с паузой 10 мс.
 - HID работает в режимах `hid_keyboard`, `hid_mouse`, `hid_keyboard_mouse` и `composite`; перед запуском скрипта выберите режим и перезагрузите устройство.
 
-Пример `scripts/defaults/usb_demo.js`:
+Пример `config/modules/usb/examples/usb_demo.js`:
 
 ```js
 // USB OTG HID demo. Select a HID or composite USB mode and reboot first.
@@ -394,7 +394,7 @@ USB-функции возвращают `0`, если HID-интерфейс н�
 
 `web.dashboard.cards` в `vuesp.config.yaml`: `button`, `palette`, `chart`. Тип `chart` оставлен для совместимости типизации шаблонной страницы dashboard, в `dashboard.json` карточек chart нет.
 
-Примеры в `scripts/defaults/*.js`:
+Примеры в `scripts/defaults/*.js` и `config/modules/usb/examples/`:
 
 | Скрипт | Что делает |
 | --- | --- |
@@ -447,7 +447,7 @@ npm run tests
 npm run build-web
 ```
 
-Если менялись `vuesp.config.yaml`, `protocol.h`, `DataSchema.h` или `scripts/defaults/*.js`, перегенерируйте файлы (`npm run scripts` или отдельные `config`, `manifest`, `protocol`, `data-schema`, `default-scripts`) до `build-web`.
+Если менялись `vuesp.config.yaml`, `protocol.h`, `DataSchema.h`, `scripts/defaults/*.js` или `config/modules/*/examples/`, перегенерируйте файлы (`npm run scripts` или отдельные `config`, `manifest`, `protocol`, `data-schema`, `default-scripts`) до `build-web`.
 
 Прошивка и файловая система из корня проекта:
 
@@ -475,13 +475,13 @@ pio device monitor -e esp32-s3 -p /dev/ttyACM1
 
 - **MSC RAM-диск (`msc`)**: 32 КБ FAT12, один `README.TXT`; запись живёт до перезагрузки/переподключения.
 - **MSC LittleFS (`msc_littlefs`)**: FAT-образ 4 МиБ хранится в PSRAM (нужна PSRAM; без неё или при ошибке FatFs диск не монтируется). FAT нечувствителен к регистру, LittleFS — чувствителен; удаление файлов и каталогов (например `/www` или `/tmp/config.bin`) на ПК удалит их и из LittleFS при синхронизации. Синхронизация во время активной записи с ПК может кратковременно блокировать USB-колбэки. Автоматическая синхронизация при обычном unmount зависит от отправки ОС `START/STOP` — надёжнее кнопка «Синхронизировать LittleFS» или смена режима/перезагрузка.
-- **UART-мост (`uart_bridge`)**: только UART-цели с логикой 3.3 В и общим GND (не 5 В и не USB host); авто-сброс по DTR/RTS работает через EN/BOOT и не помогает нативным USB-целям (там BOOT замыкают вручную); скорость UART1 следует line coding USB CDC; пины 4, 5, 17, 18 временно отключены в портах Vuesp; режим не проверялся на реальной плате-цели.
+- **UART-мост (`uart_bridge`)**: только UART-цели с логикой 3.3 В и общим GND (не 5 В и не USB host); авто-сброс по DTR/RTS работает через EN/BOOT и не помогает нативным USB-целям (там BOOT замыкают вручную); скорость UART1 следует line coding USB CDC; пины моста (`usb.uartBridge.tx/rx/en/boot`, по умолчанию 4, 5, 17, 18) временно отключены в портах Vuesp; режим проверен на перечисление USB CDC ACM и отсутствие перезагрузки ESP32-S3 при DTR/RTS, но не проверялся на реальной плате-цели.
 - **USB host не реализован**: подключение USB-устройств к ESP32-S3 не поддерживается; для будущего host-режима понадобятся отдельный стек (ESP-IDF USB Host / TinyUSB host) и внешний VBUS 5 В через OTG-переходник (ESP32-S3 не выдаёт питание на VBUS сам).
 - **Переключение USB Serial/JTAG ↔ OTG только пересборкой**: текущая сборка использует `ARDUINO_USB_MODE=0`; чтобы вернуть нативный USB Serial/JTAG (`ARDUINO_USB_MODE=1`, `ARDUINO_USB_CDC_ON_BOOT=1`), нужно править `platformio.ini` и пересобирать прошивку. Смена USB OTG-режима между `off/cdc/hid_*/msc/vendor/composite/msc_littlefs/uart_bridge` делается через веб/API с перезагрузкой (~600 мс).
 - **Composite занимает почти все endpoints** ESP32-S3. Если на другой версии Arduino core интерфейсы не перечисляются, смотрите лог `Serial` на ошибки выделения endpoints (`No available duplex endpoints`) и сокращайте комбинацию.
 - **HID управляет реальным ПК**: `usbType`, `usbKey`, `usbMouseMove`, `usbMouseClick`, `/api/usb/hid/*`, `usb_demo.js` и примеры `examples/usb-otg/` отправляют настоящие HID-события. Используйте осознанно и лучше на тестовой машине/VM; в режиме без HID функции возвращают `0`, API — `409`.
 - **Vendor без tty**: интерфейс class `0xFF` не создаёт `/dev/ttyACM*`; проверка через WebUSB (HTTPS или `http://localhost`) или libusb/PyUSB (на Linux может нужен udev-правило/root).
-- **Проверка на железе**: прошивка прошита; проверены USB OTG-режимы — CDC echo, переключение режимов, перечисление HID keyboard/mouse и API, MSC RAM-диск, vendor, composite (CDC echo, MSC `README.TXT`, интерфейсы); HID-печать и движение подтверждены через API (`state: true`). Для `msc_littlefs` проверены перечисление режима, монтирование `sda1` 4 МБ FAT, видимость `/www` и `/tmp/config.bin`; запись файла с ПК, ручная синхронизация и синхронизация перед сменой режима — файл появляется в LittleFS (`/api/fs?file=...`). Не проверялись на железе: GPIO, WS2812 (пин и порядок цветов), OTA и WebSocket.
+- **Проверка на железе**: прошивка прошита; проверены USB OTG-режимы — CDC echo, переключение режимов, перечисление HID keyboard/mouse и API, MSC RAM-диск, vendor, composite (CDC echo, MSC `README.TXT`, интерфейсы); HID-печать и движение подтверждены через API (`state: true`). Для `msc_littlefs` проверены перечисление режима, монтирование `sda1` 4 МБ FAT, видимость `/www` и `/tmp/config.bin`; запись файла с ПК, ручная синхронизация и синхронизация перед сменой режима — файл появляется в LittleFS (`/api/fs?file=...`). `uart_bridge` проверен на перечисление USB CDC ACM и отсутствие перезагрузки ESP32-S3 при DTR/RTS, но не проверялся на реальной плате-цели. Не проверялись на железе: GPIO, WS2812 (пин и порядок цветов), OTA и WebSocket.
 - **Нет microSD**: `features.storage: false`, `storage.sd.enabled: false`; используется только LittleFS (`storage.fs: true`).
 - **Нет Modbus, Serial-консоли UART2 и Ethernet**: `features.modbus`, `features.serial`, `features.ethernet` — `false`; Ethernet на ESP32-S3 в прошивке не поддерживается (при включении генерация/сборка выдаёт ошибку). `Serial` при этом идёт в UART0/USB-UART мост.
 - **Нет DAC**: ESP32-S3 не имеет встроенного DAC; режим DAC в портах не используется.
@@ -491,15 +491,15 @@ pio device monitor -e esp32-s3 -p /dev/ttyACM1
 
 ## Файлы проекта
 
-- `vuesp.config.yaml` — единый источник настроек: `board: esp32-s3`, `firmwareVersion: 6.10.0`, фичи (`script`, `discovery`, `dashboard`, `storage: false`, `usb: true`), `storage.fs: true`, сеть, лимиты VM, функции/события ScriptRunner, меню (включая USB) и карточки dashboard.
+- `vuesp.config.yaml` — единый источник настроек: `board: esp32-s3`, `firmwareVersion: 6.10.0`, фичи (`script`, `discovery`, `dashboard`, `storage: false`, `usb: true`), `usb.uartBridge` (пины UART-моста), `storage.fs: true`, сеть, лимиты VM, функции/события ScriptRunner, меню (включая USB) и карточки dashboard.
 - `config/modules/usb.yaml` — модуль USB OTG: `src/usb`, страница `/device/usb/`, локали `usb`, функции ScriptRunner 16–19.
 - `platformio.ini` — env `esp32-s3` (N16R8, PSRAM opi, `default_16MB.csv`, flash_mode dio, OTG-флаги TinyUSB, `VUESP_RGB_GPIO=48`, зависимости).
 - `src/usb/usb.cpp`, `src/usb/usb.h` — TinyUSB device-режимы, RAM-диск FAT12, CDC/Vendor echo, HID-обработчики и скриптовые функции, сохранение режима и отложенная перезагрузка.
 - `src/usb/usb_msc_littlefs.cpp`, `src/usb/usb_msc_littlefs.h` — MSC поверх LittleFS: 4 МиБ FAT-образ в PSRAM (FatFs + кастомный diskio), копирование LittleFS → FAT целиком (включая `/tmp`), синхронизация FAT → LittleFS, обработка `START/STOP`.
-- `src/usb/usb_uart_bridge.cpp`, `src/usb/usb_uart_bridge.h` — UART-мост USB CDC ACM ↔ UART1 (TX17/RX18), line coding → baud, авто-сброс EN4/BOOT5 по DTR/RTS.
+- `src/usb/usb_uart_bridge.cpp`, `src/usb/usb_uart_bridge.h` — UART-мост USB CDC ACM ↔ UART1, line coding → baud, авто-сброс по DTR/RTS; пины берутся из `usb.uartBridge` (по умолчанию TX17/RX18, EN4/BOOT5).
 - `src/usb/usb_http.cpp` — HTTP API `/api/usb*` (включая `POST /api/usb/msc/sync`).
 - `vue/src/components/service/ServiceUsb.vue` — страница `/device/usb/`.
-- `scripts/defaults/usb_demo.js` — пример HID-скрипта.
+- `config/modules/usb/examples/usb_demo.js` — пример HID-скрипта (модуль USB).
 - `examples/usb-otg/` — отдельный учебный PlatformIO-проект TinyUSB (CDC/HID/MSC/Vendor/Composite), не входит в основную сборку и CI.
 - `src/leds/leds.cpp`, `src/leds/color.cpp` — WS2812 через RMT, разбор/формат hex-цвета, обработчик `rgb`.
 - `src/device/device.cpp` — структура `Device`, `CMD_SET`/`CMD_SAVE`, синхронизация `rgb`, сохранение в `ConfigStore`.
@@ -508,9 +508,17 @@ pio device monitor -e esp32-s3 -p /dev/ttyACM1
 - `src/runner/bytecode/` — байткод-раннер VBC1 и `/api/vm/*`.
 - `src/generated/*`, `vue/src/generated/*` — сгенерированные конфиг, манифест, схема данных, протокол и дефолтные скрипты.
 - `vue/json/dashboard.json`, `vue/json/suggestions.json`, `vue/json/locales/*`, `vue/json/menu.json` — dashboard, подсказки, локали и меню.
-- `scripts/defaults/*.js` — примеры скриптов (`boot`, `rgb_demo`, `gpio_demo`, `gpio_events`, `usb_demo`).
+- `scripts/defaults/*.js` — примеры скриптов (`boot`, `rgb_demo`, `gpio_demo`, `gpio_events`); `usb_demo` — в `config/modules/usb/examples/`.
 - `src/tests/` — host-тесты, включая `test_leds` (разбор/формат RGB) и тесты ScriptRunner/данных.
 - `data/` — образ LittleFS (`data/www` собирается Vite).
+
+## Публикация, версии и лицензия
+
+- Репозиторий: <https://github.com/bondrogeen/vuesp.s3-n16r8>
+- Релизы: <https://github.com/bondrogeen/vuesp.s3-n16r8/releases>
+- Метаданные каталога: `vuesp.json`; контент: `vuesp.content.json`; изображения: `github/images/logo.webp`, `github/images/cover.webp`, `github/images/screen/*.webp`
+- Версии: прошивка 6.10.0, web UI 6.10.0, `vuesp-components@6.6.0`
+- Лицензия: MIT
 
 ## Источники
 

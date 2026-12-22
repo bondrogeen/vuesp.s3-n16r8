@@ -18,6 +18,14 @@
     "storage": false,
     "usb": true
   },
+  "usb": {
+    "uartBridge": {
+      "tx": 17,
+      "rx": 18,
+      "en": 4,
+      "boot": 5
+    }
+  },
   "enabledModules": [
     "dashboard",
     "discovery",

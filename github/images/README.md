@@ -1,6 +1,11 @@
 # Project images
 
-- `screen/` — project screenshots. The Vuesp catalog builds the gallery from this directory.
-- `cover.png` — optional cover image. Without it the catalog uses the default Vuesp cover template.
+- `logo.webp` — логотип проекта для каталога (630×120).
+- `cover.webp` — обложка карточки каталога (1600×900).
+- `screen/` — скриншоты для каталога (1440×900):
+  - `dashboard.webp` — dashboard с палитрой RGB и плитками GPIO;
+  - `usb.webp` — страница USB OTG;
+  - `gpio.webp` — страница GPIO.
+- `<board>/` — схемы и иллюстрации для `DOCS.md` (SVG допустим только здесь, не в `vuesp.json`).
 
-Recommended screenshot size: 1440×900 or 1600×1000, PNG or WebP.
+Все изображения для каталога — WebP; PNG/JPEG допустимы только как исходники для конвертации.

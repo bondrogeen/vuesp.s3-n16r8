@@ -28,6 +28,14 @@ features:
   # Wired network. Enable only on ESP32 boards with an RMII PHY.
   ethernet: false
 
+usb:
+  # UART bridge pins used by the uart_bridge USB mode.
+  uartBridge:
+    tx: 17
+    rx: 18
+    en: 4
+    boot: 5
+
 hardware:
   # Pin overrides are applied before saved ConfigStore ports; saved settings win.
   # Example:

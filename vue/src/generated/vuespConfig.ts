@@ -104,6 +104,14 @@ export const VUESP_CONFIG = {
       "frequency": 4000
     }
   },
+  "usb": {
+    "uartBridge": {
+      "tx": 17,
+      "rx": 18,
+      "en": 4,
+      "boot": 5
+    }
+  },
   "script": {
     "maxCodeBytes": 512,
     "cacheSlots": 6,
