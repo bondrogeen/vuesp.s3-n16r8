@@ -1,0 +1,16 @@
+{
+  "upstream": "github:bondrogeen/vuesp",
+  "paths": [
+    "vue/src",
+    "vue/scripts",
+    "vue/package.json",
+    "vue/vite.config.ts"
+  ],
+  "exclude": [
+    "vue/package.json",
+    "vue/src/generated",
+    "vue/src/stores/WebSocketStore.ts"
+  ],
+  "ref": "master",
+  "commit": "eee4b9a077a8924de644c0148377b6a84cbbc47a"
+}

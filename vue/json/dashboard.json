@@ -1,0 +1,227 @@
+[
+  {
+    "id": "rgb.led",
+    "name": "RGB",
+    "type": "palette",
+    "icon": "palette",
+    "args": ["device.rgb", "device"],
+    "getTo": "v",
+    "set": "({ ...b, command: CMD.SET, rgb: v })"
+  },
+  {
+    "id": "ports.1",
+    "name": "GPIO 1",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.1.value", "ports.1"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.2",
+    "name": "GPIO 2",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.2.value", "ports.2"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.4",
+    "name": "GPIO 4",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.4.value", "ports.4"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.5",
+    "name": "GPIO 5",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.5.value", "ports.5"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.6",
+    "name": "GPIO 6",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.6.value", "ports.6"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.7",
+    "name": "GPIO 7",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.7.value", "ports.7"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.8",
+    "name": "GPIO 8",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.8.value", "ports.8"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.9",
+    "name": "GPIO 9",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.9.value", "ports.9"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.10",
+    "name": "GPIO 10",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.10.value", "ports.10"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.11",
+    "name": "GPIO 11",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.11.value", "ports.11"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.12",
+    "name": "GPIO 12",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.12.value", "ports.12"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.13",
+    "name": "GPIO 13",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.13.value", "ports.13"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.14",
+    "name": "GPIO 14",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.14.value", "ports.14"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.15",
+    "name": "GPIO 15",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.15.value", "ports.15"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.16",
+    "name": "GPIO 16",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.16.value", "ports.16"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.17",
+    "name": "GPIO 17",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.17.value", "ports.17"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.18",
+    "name": "GPIO 18",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.18.value", "ports.18"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.21",
+    "name": "GPIO 21",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.21.value", "ports.21"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.38",
+    "name": "GPIO 38",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.38.value", "ports.38"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.39",
+    "name": "GPIO 39",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.39.value", "ports.39"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.40",
+    "name": "GPIO 40",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.40.value", "ports.40"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.41",
+    "name": "GPIO 41",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.41.value", "ports.41"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.42",
+    "name": "GPIO 42",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.42.value", "ports.42"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  },
+  {
+    "id": "ports.47",
+    "name": "GPIO 47",
+    "type": "button",
+    "icon": "plug",
+    "args": ["ports.47.value", "ports.47"],
+    "set": "({ ...b, value: v, command: CMD.SET })",
+    "getTo": "v ? 'ON' : 'OFF'"
+  }
+]

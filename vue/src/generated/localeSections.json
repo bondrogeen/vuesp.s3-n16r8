@@ -1,0 +1,8 @@
+{
+  "drop": [
+    "eth",
+    "modbus",
+    "serial",
+    "sd"
+  ]
+}

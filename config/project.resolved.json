@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "project": {
+    "name": "vuesp.s3-n16r8",
+    "board": "esp32-s3",
+    "buildProfile": "standard",
+    "firmwareVersion": "6.10.0",
+    "deviceName": "vuesp.s3-n16r8",
+    "defaultEnv": "esp32-s3"
+  },
+  "features": {
+    "dashboard": true,
+    "discovery": true,
+    "ethernet": false,
+    "modbus": false,
+    "script": true,
+    "serial": false,
+    "storage": false,
+    "usb": true
+  },
+  "enabledModules": [
+    "dashboard",
+    "discovery",
+    "script",
+    "usb"
+  ],
+  "firmware": {
+    "files": [
+      "src/discovery",
+      "src/runner",
+      "src/usb"
+    ],
+    "srcFilter": "+<*> -<tests/*> -<modbus/*> -<serial/*> -<storage/*>"
+  },
+  "web": {
+    "pages": {
+      "gpio": true,
+      "settings": true,
+      "storage": true,
+      "usb": true
+    },
+    "menu": [
+      {
+        "name": "menu.home",
+        "icon": "home",
+        "path": "/"
+      },
+      {
+        "name": "menu.dashboard",
+        "icon": "dashboard",
+        "path": "/dashboard/"
+      },
+      {
+        "name": "menu.script",
+        "icon": "script",
+        "path": "/script/"
+      },
+      {
+        "name": "menu.settings",
+        "icon": "settings",
+        "path": "/device/settings/"
+      },
+      {
+        "name": "menu.fs",
+        "icon": "storage",
+        "path": "/device/storage/"
+      },
+      {
+        "name": "GPIO",
+        "icon": "gpio",
+        "path": "/device/gpio/"
+      },
+      {
+        "name": "menu.usb",
+        "icon": "plug",
+        "path": "/device/usb/"
+      }
+    ],
+    "servicePages": [
+      "settings",
+      "storage",
+      "gpio",
+      "usb"
+    ],
+    "dashboardCards": [
+      "button",
+      "palette",
+      "chart"
+    ],
+    "locales": [
+      "ru",
+      "en"
+    ],
+    "disabledPages": [],
+    "droppedLocaleSections": [
+      "eth",
+      "modbus",
+      "serial",
+      "sd"
+    ]
+  },
+  "warnings": []
+}
